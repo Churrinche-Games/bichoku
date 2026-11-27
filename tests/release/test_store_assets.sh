@@ -17,6 +17,8 @@ expect() { # file W H
 }
 expect "$dir/icon-512.png" 512 512
 for lang in es-419 en-US; do expect "$dir/feature-$lang.png" 1024 500; done
+# The itch.io cover image.
+expect "$dir/cover-630x500.png" 630 500
 check test_icon_and_feature_graphics '[ -z "$bad" ]'
 bad=""
 for lang in es-419 en-US; do

@@ -2,6 +2,7 @@ extends SceneTree
 ## Rasterizes the Play store graphics from src/brand into a folder (default build/store):
 ##   icon-512.png                     the Play icon (opaque)
 ##   feature-es-419.png, feature-en-US.png   the feature graphic, 1024×500, opaque, with the name
+##   cover-630x500.png                the itch.io cover: the name over the feature graphic's board
 ##   adaptive-preview.png             the adaptive icon's layers composed, for a look (not uploaded)
 ## Needs a window (the name is drawn with the game's font), so no --headless:
 ##   godot --path . -s tools/art/render_store.gd -- [out_dir]
@@ -13,6 +14,7 @@ const TAGLINES := {"es-419": "Sudoku de bichos argentinos", "en-US": "Sudoku wit
 var _out := "build/store"
 var _frames := 0
 var _views: Dictionary = {}
+var _cover: SubViewport
 var _failed := false
 
 
@@ -29,6 +31,7 @@ func _initialize() -> void:
 	preview.save_png(_out.path_join("adaptive-preview.png"))
 	for lang: String in TAGLINES:
 		_views[lang] = _feature(TAGLINES[lang])
+	_cover = _cover_view()
 
 
 func _process(_delta: float) -> bool:
@@ -38,6 +41,7 @@ func _process(_delta: float) -> bool:
 	for lang: String in _views:
 		var image: Image = _views[lang].get_texture().get_image()
 		_opaque(image).save_png(_out.path_join("feature-%s.png" % lang))
+	_opaque(_cover.get_texture().get_image()).save_png(_out.path_join("cover-630x500.png"))
 	print("wrote the store graphics to ", _out)
 	quit(1 if _failed else 0)
 	return true
@@ -55,6 +59,42 @@ func _svg(file: String, scale: float) -> Image:
 func _opaque(image: Image) -> Image:
 	image.convert(Image.FORMAT_RGB8)
 	return image
+
+
+# The board's square in feature.svg (frame included), in its 1024×500 pixels.
+const FEATURE_BOARD := Rect2i(552, 32, 436, 436)
+
+
+func _cover_view() -> SubViewport:
+	var view := SubViewport.new()
+	view.size = Vector2i(630, 500)
+	view.transparent_bg = false
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(view)
+	var paper := ColorRect.new()
+	paper.color = PAPER
+	paper.size = view.size
+	view.add_child(paper)
+	var board := _svg("feature.svg", 1.0).get_region(FEATURE_BOARD)
+	board.resize(360, 360, Image.INTERPOLATE_LANCZOS)
+	var art := TextureRect.new()
+	art.texture = ImageTexture.create_from_image(board)
+	art.position = Vector2((630 - 360) / 2.0, 122)
+	view.add_child(art)
+	var bold := FontVariation.new()
+	bold.base_font = ThemeDB.fallback_font
+	bold.variation_embolden = 0.9
+	var title := Label.new()
+	title.text = "Bichoku"
+	title.add_theme_font_override("font", bold)
+	title.add_theme_font_size_override("font_size", 84)
+	title.add_theme_color_override("font_color", LINE)
+	title.size = Vector2(630, 110)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.position = Vector2(0, 8)
+	view.add_child(title)
+	return view
 
 
 func _feature(tagline: String) -> SubViewport:
