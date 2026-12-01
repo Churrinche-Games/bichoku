@@ -72,6 +72,13 @@ func test_support_shown_for_itch_with_links() -> void:
 	assert_not_null(_button_in(_open_sheet_of(screen), "Ko-fi"))
 
 
+func test_more_games_lists_moneditas() -> void:
+	_saved_game()
+	var screen := _screen()
+	_button_in(_press_settings(screen), "More games").pressed.emit()
+	assert_not_null(_button_in(_open_sheet_of(screen), "Moneditas"))
+
+
 func test_feedback_shows_issues_link_and_email() -> void:
 	_saved_game()
 	var screen := _screen()

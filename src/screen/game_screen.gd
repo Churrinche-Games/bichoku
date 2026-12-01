@@ -5,6 +5,8 @@ extends Control
 
 signal game_started
 
+## This game, in the kit's list of games (KitGames).
+const SLUG := "bichoku"
 const PAPER := Color("#f1e6d6")
 const LINE := Color("#4a3b2e")
 const PALETTE := {
@@ -540,6 +542,10 @@ func _show_settings() -> void:
 	var info := KitGameInfo.from_file(info_path)
 	var store := store_override if store_override else KitGameInfo.store()
 	sheet.add_button(tr("KIT_ABOUT"), _show_about.bind(info))
+	if KitPages.has_more_games(SLUG, store):
+		sheet.add_button(
+			tr("KIT_MORE_GAMES"), _show_page.bind(KitPages.more_games.bind(SLUG, store))
+		)
 	if KitPages.has_feedback(info):
 		sheet.add_button(tr("KIT_FEEDBACK"), _show_page.bind(KitPages.feedback.bind(info)))
 	if KitPages.has_support(info, store):
