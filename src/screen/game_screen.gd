@@ -7,6 +7,9 @@ signal game_started
 
 ## This game, in the kit's list of games (KitGames).
 const SLUG := "bichoku"
+## The win's fireworks use the brighter animal inks (yaguareté, cóndor, hornero, yacaré, flamenco,
+## ballena); the charcoal and dark blue read as grey sparks.
+const FIREWORK_ANIMALS: Array[int] = [1, 4, 5, 6, 7, 9]
 const PAPER := Color("#f1e6d6")
 const LINE := Color("#4a3b2e")
 const PALETTE := {
@@ -72,7 +75,7 @@ var _notes: Button
 var _hint: Button
 var _sound_button: Button
 var _settings_button: Button
-var _fireworks: Fireworks
+var _fireworks: KitFireworks
 
 
 func _ready() -> void:
@@ -596,7 +599,10 @@ func _toggle_mute() -> void:
 ## Fireworks over everything, the win sheet included; each burst pops.
 func _launch_fireworks() -> void:
 	_end_fireworks()
-	var show := Fireworks.new(state.seed)
+	var inks: Array[Color] = []
+	for d in FIREWORK_ANIMALS:
+		inks.append(Animals.ink(d))
+	var show := KitFireworks.new(inks, state.seed)
 	show.set_anchors_preset(Control.PRESET_FULL_RECT)
 	show.burst.connect(func(_i: int) -> void: sound.play(&"pop"))
 	add_child(show)
