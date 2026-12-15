@@ -15,6 +15,11 @@ var music_on := false:
 	set(value):
 		music_on = value
 		_update_music()
+## How fast the music plays, 1 as recorded. Like a tape, faster is also higher; it never restarts.
+var music_speed := 1.0:
+	set(value):
+		music_speed = maxf(0.1, value)
+		_music.pitch_scale = music_speed
 
 var _effects := {}
 var _players: Array[AudioStreamPlayer] = []
@@ -55,10 +60,15 @@ func play(effect: StringName) -> void:
 	played.emit(effect)
 
 
-## The music loops; it starts now if music is on.
+## The music loops; it starts now if music is on. A WAV imported without a loop has loop_end 0,
+## an empty loop that plays as silence, so it then loops whole.
 func set_music(stream: AudioStream) -> void:
 	if stream is AudioStreamWAV:
-		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+		var wav := stream as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		if wav.loop_end <= wav.loop_begin:
+			wav.loop_begin = 0
+			wav.loop_end = roundi(wav.get_length() * wav.mix_rate)
 	elif stream != null and "loop" in stream:
 		stream.set("loop", true)
 	_music.stream = stream
