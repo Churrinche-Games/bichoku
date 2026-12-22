@@ -72,7 +72,7 @@ docs/superpowers/      specs/ and plans/ (plans 1–5 done: the release candidat
 - `project.godot` is rewritten by the Godot editor (comments dropped, keys reordered), so its reasons live here: `default_texture_filter=2` (Linear Mipmap) because the engravings are downscaled a lot in board cells; `boot_splash/show_image=false` so no Godot logo shows; `quit_on_go_back=false` because Back opens the leave sheet.
 - Feature folders in `src/`; tests in `tests/` mirroring them. Pure logic in plain `RefCounted` scripts, out of nodes and scenes.
 - Static typing in GDScript everywhere.
-- Art follows the kit's engraving style (design doc, Art direction; reference `~/src/game-kit/tools/art/engraving-study.html`).
+- Art keeps this released game's look: young, round animals in the kit's engraving style (reference `~/src/game-kit/tools/art/engraving-study.html`). The studio's art engine now traces subjects from CC0 photos: before making or changing a drawing, read `~/src/game-kit/.claude/skills/game-art/SKILL.md`. Don't redraw this game's art unless Juan asks.
 - Pin new dependencies to existing major versions; don't add a dependency when a few lines will do.
 - Keystores and passwords never enter the repo.
 - Never add co-author or AI attribution to commits or PRs.
