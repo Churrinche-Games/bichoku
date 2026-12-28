@@ -72,11 +72,20 @@ func test_support_shown_for_itch_with_links() -> void:
 	assert_not_null(_button_in(_open_sheet_of(screen), "Ko-fi"))
 
 
-func test_more_games_lists_moneditas() -> void:
+func test_more_games_opens_the_sites_page() -> void:
 	_saved_game()
 	var screen := _screen()
+	var opened: Array[String] = []
+	KitLinks.opener = func(url: String) -> void: opened.append(url)
 	_button_in(_press_settings(screen), "More games").pressed.emit()
-	assert_not_null(_button_in(_open_sheet_of(screen), "Moneditas"))
+	KitLinks.opener = OS.shell_open
+	assert_eq(
+		opened,
+		(
+			["https://churrinche-games.github.io/mas-juegos/?game=bichoku&store=play&lang=en"]
+			as Array[String]
+		)
+	)
 
 
 func test_feedback_shows_issues_link_and_email() -> void:

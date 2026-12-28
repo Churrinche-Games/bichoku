@@ -1,0 +1,3 @@
+"More games", in Settings, now shows you all our games, including the ones still to come.
+
+Long panels are also easier to scroll.
